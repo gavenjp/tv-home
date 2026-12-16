@@ -1,7 +1,10 @@
 package com.tvhome.launcher
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -9,7 +12,8 @@ import android.view.accessibility.AccessibilityEvent
 /**
  * The Home-button helper.
  * - Home on the remote opens TV Home.
- * - If the Google TV home screen shows up right after Back, or while the TV is starting up,
+ * - If the Google TV home screen shows up right after Back, while the TV is starting up,
+ *   or just after it wakes from standby,
  *   TV Home is brought to the front instead.
  * Everything else (input menu, settings, other apps) is left alone.
  */
@@ -24,10 +28,33 @@ class HomeButtonService : AccessibilityService() {
     private var connectedAt = 0L
     private var lastBack = 0L
     private var lastOpen = 0L
+    private var wokeAt = 0L
+
+    // Pressing Power on a Google TV usually means standby, not a restart, so the service stays
+    // running. Remember when the screen came back on, so the Google TV home that shows up after
+    // waking is swapped for TV Home too.
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            wokeAt = SystemClock.uptimeMillis()
+        }
+    }
+    private var screenOnRegistered = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         connectedAt = SystemClock.uptimeMillis()
+        if (!screenOnRegistered) {
+            registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
+            screenOnRegistered = true
+        }
+    }
+
+    override fun onDestroy() {
+        if (screenOnRegistered) {
+            unregisterReceiver(screenOn)
+            screenOnRegistered = false
+        }
+        super.onDestroy()
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
@@ -50,7 +77,8 @@ class HomeButtonService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         val justStarted = now - connectedAt < 120_000L
         val afterBack = now - lastBack < 2_500L
-        if (justStarted || afterBack) openHome()
+        val afterWake = wokeAt != 0L && now - wokeAt < 15_000L
+        if (justStarted || afterBack || afterWake) openHome()
     }
 
     override fun onInterrupt() {}
