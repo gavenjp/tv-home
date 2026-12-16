@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -86,9 +87,22 @@ class MainActivity : Activity() {
             showRestoreDialog()
             true
         }
-        findViewById<ImageButton>(R.id.btn_all_apps).setOnClickListener {
+        val allAppsButton = findViewById<ImageButton>(R.id.btn_all_apps)
+        allAppsButton.setOnClickListener {
             startActivity(Intent(this, AllAppsActivity::class.java))
         }
+
+        // Down from the round buttons goes back to the tile you were on, not the nearest one.
+        val downToRow = View.OnKeyListener { _, keyCode, event ->
+            if (keyCode != KeyEvent.KEYCODE_DPAD_DOWN) return@OnKeyListener false
+            if (actions.visibility == View.VISIBLE || btnAdd.visibility == View.VISIBLE) return@OnKeyListener false
+            val target = rememberedTile() ?: return@OnKeyListener false
+            if (event.action == KeyEvent.ACTION_DOWN) target.requestFocus()
+            true
+        }
+        findViewById<ImageButton>(R.id.btn_store).setOnKeyListener(downToRow)
+        settingsButton.setOnKeyListener(downToRow)
+        allAppsButton.setOnKeyListener(downToRow)
 
         btnLeft.setOnClickListener { move(-1) }
         btnRight.setOnClickListener { move(1) }
@@ -170,6 +184,16 @@ class MainActivity : Activity() {
 
     private fun find(pkg: String): AppEntry? = apps.firstOrNull { it.packageName == pkg }
 
+    /** The row tile that last had focus (an app or the Edit row tile). */
+    private fun rememberedTile(): View? {
+        val key = focusKey ?: return null
+        for (i in 0 until dock.childCount) {
+            val child = dock.getChildAt(i)
+            if (child.tag == key) return child
+        }
+        return null
+    }
+
     private fun onColorsReady() {
         if (editing) return
         val key = focusKey ?: return
@@ -190,6 +214,7 @@ class MainActivity : Activity() {
             val app = find(pkg) ?: return@forEachIndexed
             val tile = TileView(this)
             tile.bindApp(app)
+            tile.tag = pkg
             tile.dimmed = editing
             tile.lifted = editing && selected == index
             tile.setOnFocusChangeListener { _, hasFocus ->
@@ -208,6 +233,7 @@ class MainActivity : Activity() {
         }
 
         val editTile = TileView(this)
+        editTile.tag = EDIT_KEY
         editTile.bindAction(
             if (editing) R.drawable.ic_check else R.drawable.ic_swap,
             getString(if (editing) R.string.done else R.string.edit_row)
