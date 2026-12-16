@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TvHome" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#FFE5A00D</item>
+    </style>
+
+    <!-- Frosted pill buttons used in edit mode. -->
+    <style name="Pill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:background">@drawable/frosted_pill</item>
+        <item name="android:textColor">@color/btn_content</item>
+        <item name="android:drawableTint">@color/btn_content</item>
+        <item name="android:drawablePadding">5dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Frosted round buttons (top right). -->
+    <style name="RoundButton">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:background">@drawable/frosted_circle</item>
+        <item name="android:tint">@color/btn_content</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

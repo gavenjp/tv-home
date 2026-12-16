@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0A0606"
+    android:clipChildren="false">
+
+    <com.tvhome.launcher.BackdropView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="60dp"
+        android:paddingTop="36dp"
+        android:paddingEnd="60dp"
+        android:paddingBottom="40dp">
+
+        <!-- Top: clock on the left, round buttons on the right -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextClock
+                    android:id="@+id/date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:format12Hour="EEEE, MMMM d"
+                    android:format24Hour="EEEE, MMMM d"
+                    android:textColor="#B8FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextClock
+                    android:id="@+id/clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:format12Hour="h:mm a"
+                    android:format24Hour="HH:mm"
+                    android:includeFontPadding="false"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="36sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btn_store"
+                style="@style/RoundButton"
+                android:contentDescription="@string/app_store"
+                android:src="@drawable/ic_store" />
+
+            <ImageButton
+                android:id="@+id/btn_settings"
+                style="@style/RoundButton"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings" />
+
+            <ImageButton
+                android:id="@+id/btn_all_apps"
+                style="@style/RoundButton"
+                android:contentDescription="@string/all_apps"
+                android:src="@drawable/ic_grid" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Hero: label, big name, one-line description -->
+        <TextView
+            android:id="@+id/hero_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.2"
+            android:textColor="#CCFFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/hero_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="-0.03"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:textColor="#FFFFFFFF"
+            android:textSize="84sp" />
+
+        <TextView
+            android:id="@+id/hero_tagline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="550dp"
+            android:maxLines="2"
+            android:textColor="#D1FFFFFF"
+            android:textSize="14sp" />
+
+        <!-- Edit mode: actions for the picked app -->
+        <LinearLayout
+            android:id="@+id/actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btn_left"
+                style="@style/Pill"
+                android:drawableStart="@drawable/ic_left"
+                android:text="@string/move_left" />
+
+            <Button
+                android:id="@+id/btn_right"
+                style="@style/Pill"
+                android:drawableEnd="@drawable/ic_right"
+                android:text="@string/move_right" />
+
+            <Button
+                android:id="@+id/btn_replace"
+                style="@style/Pill"
+                android:drawableStart="@drawable/ic_replace"
+                android:text="@string/replace" />
+
+            <Button
+                android:id="@+id/btn_remove"
+                style="@style/Pill"
+                android:drawableStart="@drawable/ic_trash"
+                android:text="@string/remove" />
+
+            <Button
+                android:id="@+id/btn_cancel"
+                style="@style/Pill"
+                android:text="@string/cancel" />
+        </LinearLayout>
+
+        <!-- Edit mode, only when the row has fewer than 5 apps -->
+        <Button
+            android:id="@+id/btn_add"
+            style="@style/Pill"
+            android:layout_marginTop="12dp"
+            android:drawableStart="@drawable/ic_plus"
+            android:text="@string/add_an_app"
+            android:visibility="gone" />
+
+        <!-- The row of apps -->
+        <LinearLayout
+            android:id="@+id/dock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp" />
+    </LinearLayout>
+
+    <!-- App picker (Replace / Add an app) -->
+    <FrameLayout
+        android:id="@+id/picker"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EB08080A"
+        android:clickable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingStart="60dp"
+            android:paddingTop="36dp"
+            android:paddingEnd="60dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/picker_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.2"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:text="@string/choose_an_app"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="32sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/picker_cancel"
+                    style="@style/Pill"
+                    android:text="@string/cancel" />
+            </LinearLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="16dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingTop="10dp"
+                android:paddingBottom="30dp">
+
+                <GridLayout
+                    android:id="@+id/picker_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:columnCount="6" />
+            </ScrollView>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
